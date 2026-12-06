@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeStudio Weather · Погода</title>
+<meta name="theme-color" content="#070914">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='24' cy='26' r='9' fill='%23fde68a'/%3E%3Cpath d='M20 46h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 8 8 0 0 0-3 15z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#070914;--bg2:#0d1124;--card:rgba(20,26,50,.6);--tx:#e8ecff;--mut:#8d97c4;--a:#22d3ee;--b:#8b5cf6;--bd:rgba(130,150,255,.16);--glow:0 0 24px rgba(34,211,238,.16);--hd:rgba(9,12,28,.78);--in:rgba(120,130,200,.1);--g1:rgba(139,92,246,.3);--g2:rgba(34,211,238,.2)}
+:root[data-t=light]{--bg:#eef1fb;--bg2:#fff;--card:rgba(255,255,255,.78);--tx:#15183a;--mut:#5a6290;--a:#0891b2;--b:#6d28d9;--bd:rgba(80,90,180,.18);--glow:0 6px 24px rgba(80,90,180,.12);--hd:rgba(255,255,255,.82);--in:rgba(80,90,180,.07)}
+body[data-fx=clear]{--g1:rgba(251,191,36,.28);--g2:rgba(56,189,248,.3)}body[data-fx=clear][data-n="1"]{--g1:rgba(99,102,241,.35);--g2:rgba(14,165,233,.14)}
+body[data-fx=cloud],body[data-fx=fog]{--g1:rgba(148,163,184,.3);--g2:rgba(100,116,139,.25)}body[data-fx=rain]{--g1:rgba(59,130,246,.35);--g2:rgba(14,116,144,.3)}
+body[data-fx=snow]{--g1:rgba(186,230,253,.35);--g2:rgba(165,180,252,.25)}body[data-fx=storm]{--g1:rgba(168,85,247,.38);--g2:rgba(30,64,175,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;transition:.6s}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 520px at 85% -10%,var(--g1),transparent 60%),radial-gradient(760px 520px at -5% 15%,var(--g2),transparent 60%),linear-gradient(var(--bg),var(--bg2));transition:.8s}
+.bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:44px 44px;opacity:.3;mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%)}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--hd);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}.logo i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:var(--glow)}
+.sr{position:relative;flex:1;max-width:520px;margin:0 auto}
+button,input,select{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--in);border-radius:12px;padding:8px 13px;transition:.2s}button:hover{border-color:var(--a);box-shadow:var(--glow)}
+#q{width:100%;padding:10px 14px;border-radius:13px;border:1px solid var(--bd);background:var(--in);outline:none}#q:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+#sg{position:absolute;left:0;right:0;top:calc(100% + 6px);border-radius:14px;border:1px solid var(--bd);background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden;display:none}
+#sg div{padding:10px 14px;cursor:pointer}#sg div:hover{background:var(--in)}#sg small{color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+.fav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{flex:none;display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--in);cursor:pointer;font-size:14px;white-space:nowrap}.chip.on{border-color:var(--a);color:var(--a);background:rgba(34,211,238,.1)}.chip s{text-decoration:none;opacity:.5}.chip s:hover{opacity:1;color:#fb7185}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--bd);background:var(--in);width:max-content;max-width:100%;overflow-x:auto;margin-bottom:16px}
+.tabs button{border:0;background:none;padding:8px 18px;border-radius:10px;white-space:nowrap}.tabs button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;box-shadow:var(--glow)}
+.card{padding:20px;border-radius:20px;border:1px solid var(--bd);background:var(--card);backdrop-filter:blur(10px);margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+.tab{display:none}.tab.on{display:block}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:26px;background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(139,92,246,.18)),var(--card)}
+.hero .ci{font-size:15px;color:var(--mut)}.hero h1{margin:2px 0 0;font-size:clamp(20px,3.4vw,28px)}.hero .t{font-size:clamp(68px,13vw,120px);font-weight:200;line-height:1;margin:6px 0;background:linear-gradient(180deg,var(--tx),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .d{font-size:20px}.hero .ic{font-size:clamp(84px,16vw,150px);animation:fl 5s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(34,211,238,.35))}
+@keyframes fl{50%{transform:translateY(-12px) rotate(2deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.m{padding:16px;border-radius:16px;border:1px solid var(--bd);background:var(--in)}.m small{color:var(--mut);display:block}.m b{font-size:24px}.m span{font-size:13px;color:var(--mut);display:block}
+.bar{height:6px;border-radius:9px;background:var(--bd);margin-top:8px;position:relative}.bar i{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--a);transform:translateX(-50%)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tip{padding:10px 14px;border-radius:12px;background:var(--in);border:1px solid var(--bd);margin-bottom:8px}
+.hs{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}.h{flex:none;width:76px;padding:12px 6px;text-align:center;border-radius:16px;border:1px solid var(--bd);background:var(--in)}.h div:nth-child(2){font-size:26px}.h small{color:var(--a)}
+.dr{display:grid;grid-template-columns:90px 36px 1fr 60px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.dr:last-child{border:0}
+.rg{height:8px;border-radius:9px;background:var(--bd);position:relative}.rg i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#38bdf8,#fbbf24,#fb7185)}
+.dr .l{display:flex;gap:8px;justify-content:flex-end;font-variant-numeric:tabular-nums}.dr .l span{color:var(--mut)}
+svg text{fill:var(--mut);font-size:12px}
+iframe{width:100%;height:min(560px,70vh);border:0;border-radius:16px}
+.err{padding:14px;border-radius:14px;border:1px solid #fb7185;background:rgba(251,113,133,.1);margin-bottom:14px}
+.sk{opacity:.5;animation:pu 1s infinite alternate}@keyframes pu{to{opacity:.9}}
+.hide{display:none!important}
+@media(max-width:760px){.two{grid-template-columns:1fr}.logo span{display:none}.hero{grid-template-columns:1fr auto;padding:20px}.dr{grid-template-columns:70px 30px 1fr 52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div><canvas id="fx"></canvas>
+<header><div class="logo"><i>⛅</i><span>CodeStudio Weather</span></div>
+<div class="sr"><input id="q" placeholder="Найти город…" autocomplete="off"><div id="sg"></div></div>
+<button id="gps" title="Моё местоположение">📍</button><button id="un" title="Единицы">°C</button><button id="th" title="Тема">🌓</button></header>
+<main>
+<div class="fav" id="fav"></div>
+<div class="tabs" id="tabs"><button class="on" data-t="now">Сейчас</button><button data-t="hours">По часам</button><button data-t="days">10 дней</button><button data-t="map">Карта</button></div>
+<div id="err" class="err hide"></div>
+<section class="tab on" id="t-now"><div class="card hero sk" id="hero"><div><div class="ci">Загрузка…</div></div></div><div id="now"></div></section>
+<section class="tab" id="t-hours"><div class="card"><h2>Температура и осадки · 24 часа</h2><div id="chart"></div></div><div class="card"><h2>Почасовой прогноз</h2><div class="hs" id="hs"></div></div></section>
+<section class="tab" id="t-days"><div class="card"><h2>Прогноз на 10 дней</h2><div id="dl"></div></div></section>
+<section class="tab" id="t-map"><div class="card"><h2>Карта погоды</h2><div class="fav" id="ov"></div><iframe id="mp" title="Карта погоды" loading="lazy"></iframe><p style="color:var(--mut);font-size:13px;margin:10px 0 0">Карта — виджет Windy. <a id="wl" target="_blank" rel="noopener" style="color:var(--a)">Открыть на windy.com ↗</a></p></div></section>
+<p style="text-align:center;color:var(--mut);font-size:13px">Данные: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:var(--a)">Open-Meteo.com</a> · CodeStudio Weather</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={city:{name:'Москва',lat:55.7558,lon:37.6173},fav:[{name:'Москва',lat:55.7558,lon:37.6173},{name:'Санкт-Петербург',lat:59.9386,lon:30.3141}],u:'c',t:'dark',ov:'rain'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('csw')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('csw',JSON.stringify(S))}catch(e){}};
+/* --- WMO --- */
+const W={0:['Ясно','☀️','🌙','clear'],1:['Преимущественно ясно','🌤️','🌙','clear'],2:['Переменная облачность','⛅','☁️','cloud'],3:['Пасмурно','☁️','☁️','cloud'],45:['Туман','🌫️','🌫️','fog'],48:['Изморозь, туман','🌫️','🌫️','fog'],51:['Лёгкая морось','🌦️','🌧️','rain'],53:['Морось','🌦️','🌧️','rain'],55:['Сильная морось','🌧️','🌧️','rain'],56:['Ледяная морось','🌧️','🌧️','rain'],57:['Ледяная морось','🌧️','🌧️','rain'],61:['Небольшой дождь','🌦️','🌧️','rain'],63:['Дождь','🌧️','🌧️','rain'],65:['Сильный дождь','🌧️','🌧️','rain'],66:['Ледяной дождь','🌧️','🌧️','rain'],67:['Ледяной дождь','🌧️','🌧️','rain'],71:['Небольшой снег','🌨️','🌨️','snow'],73:['Снег','❄️','❄️','snow'],75:['Сильный снегопад','❄️','❄️','snow'],77:['Снежные зёрна','🌨️','🌨️','snow'],80:['Ливень','🌦️','🌧️','rain'],81:['Сильный ливень','🌧️','🌧️','rain'],82:['Очень сильный ливень','🌧️','🌧️','rain'],85:['Снегопад','🌨️','🌨️','snow'],86:['Сильный снегопад','❄️','❄️','snow'],95:['Гроза','⛈️','⛈️','storm'],96:['Гроза с градом','⛈️','⛈️','storm'],99:['Сильная гроза с градом','⛈️','⛈️','storm']};
+const wi=(c,day)=>{const w=W[c]||['—','❔','❔','cloud'];return {t:w[0],i:day===0?w[2]:w[1],fx:w[3]}};
+/* --- единицы --- */
+const imp=()=>S.u==='f';
+const cT=v=>Math.round(imp()?v*9/5+32:v),fT=v=>(cT(v)>0?'+':'')+cT(v)+'°';
+const fW=v=>imp()?Math.round(v*2.237)+' mph':Math.round(v*10)/10+' м/с';
+const fP=v=>imp()?(v*0.02953).toFixed(2)+' inHg':Math.round(v*0.750062)+' мм рт.ст.';
+const dirs=['С','ССВ','СВ','ВСВ','В','ВЮВ','ЮВ','ЮЮВ','Ю','ЮЮЗ','ЮЗ','ЗЮЗ','З','ЗСЗ','СЗ','ССЗ'],dir=d=>dirs[Math.round(d/22.5)%16];
+const T=s=>new Date(s+'Z'),fmt=(s,o)=>T(s).toLocaleString('ru-RU',{timeZone:'UTC',...o});
+/* --- данные --- */
+let D=null,AQ=null;
+const URL_F=c=>`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,visibility,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=10&wind_speed_unit=ms`;
+const URL_A=c=>`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone&timezone=auto`;
+async function load(){
+ $('#err').classList.add('hide');$('#hero').classList.add('sk');drawFav();
+ try{const r=await fetch(URL_F(S.city));if(!r.ok)throw new Error('Сервер погоды ответил '+r.status);D=await r.json();AQ=null;render();
+  fetch(URL_A(S.city)).then(r=>r.ok?r.json():null).then(j=>{AQ=j&&j.current;renderNow()}).catch(()=>{})}
+ catch(e){const c=localStorage.getItem('csw_c_'+S.city.lat+S.city.lon);if(c){D=JSON.parse(c);render();$('#err').textContent='Нет связи — показаны сохранённые данные.';}else $('#err').textContent='Не удалось загрузить погоду: '+e.message+'. Проверьте интернет.';$('#err').classList.remove('hide')}
+ try{if(D)localStorage.setItem('csw_c_'+S.city.lat+S.city.lon,JSON.stringify(D))}catch(e){}}
+const hi=()=>{const n=D.current.time.slice(0,13);return Math.max(0,D.hourly.time.findIndex(t=>t>=n))};
+function render(){$('#hero').classList.remove('sk');const c=D.current,w=wi(c.weather_code,c.is_day);
+ document.body.dataset.fx=w.fx;document.body.dataset.n=c.is_day?0:1;startFx(w.fx,!c.is_day,c.precipitation);
+ renderNow();renderHours();renderDays();renderMap()}
+function renderNow(){const c=D.current,d=D.daily,h=hi(),w=wi(c.weather_code,c.is_day),H=D.hourly;
+ $('#hero').innerHTML=`<div><div class="ci">${esc(S.city.name)} · ${fmt(c.time,{weekday:'long',hour:'2-digit',minute:'2-digit'})}</div><h1>${w.t}</h1><div class="t">${fT(c.temperature_2m)}</div><div class="d">Ощущается как <b>${fT(c.apparent_temperature)}</b> · ↑${fT(d.temperature_2m_max[0])} ↓${fT(d.temperature_2m_min[0])}</div></div><div class="ic">${w.i}</div>`;
+ const uv=H.uv_index[h]||0,vis=H.visibility[h]??10000,dew=c.temperature_2m-(100-c.relative_humidity_2m)/5;
+ const uvL=uv<3?'Низкий':uv<6?'Умеренный':uv<8?'Высокий':uv<11?'Очень высокий':'Экстремальный';
+ const M=(i,t,v,s,x='')=>`<div class="m"><small>${i} ${t}</small><b>${v}</b><span>${s}</span>${x}</div>`;
+ const sr=T(d.sunrise[0]),ss=T(d.sunset[0]),nw=T(c.time),p=Math.min(1,Math.max(0,(nw-sr)/(ss-sr))),len=(ss-sr)/36e5;
+ const jd=Date.now()/864e5+2440587.5,ph=(((jd-2451550.1)/29.530588853)%1+1)%1,mo=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][Math.round(ph*8)%8],ill=Math.round((1-Math.cos(2*Math.PI*ph))/2*100);
+ const aqi=AQ&&AQ.european_aqi,aL=aqi==null?null:aqi<=20?['Хорошее','#34d399']:aqi<=40?['Приемлемое','#a3e635']:aqi<=60?['Умеренное','#fbbf24']:aqi<=80?['Плохое','#fb923c']:aqi<=100?['Очень плохое','#fb7185']:['Опасное','#e11d48'];
+ const tips=[];const pm=Math.max(...H.precipitation_probability.slice(h,h+12));
+ if(pm>=50||c.precipitation>0)tips.push('☂️ Возьмите зонт: вероятность осадков до '+pm+'%.');
+ const f=c.apparent_temperature;tips.push(f<-15?'🥶 Очень холодно: тёплая куртка, шапка, перчатки, шарф.':f<0?'🧥 Мороз: зимняя куртка и шапка.':f<10?'🧣 Прохладно: куртка и закрытая обувь.':f<18?'🧶 Свежо: лёгкая куртка или свитер.':f<25?'👕 Комфортно: футболка или рубашка.':'🥤 Жарко: лёгкая одежда и вода с собой.');
+ if(uv>=6)tips.push('😎 Высокий UV: очки и крем с SPF.');if(c.wind_speed_10m>=10)tips.push('💨 Сильный ветер: держите вещи и осторожнее с зонтом.');if(vis<1000)tips.push('🌫️ Плохая видимость: аккуратнее за рулём.');if(aqi>60)tips.push('😷 Воздух плохой: ограничьте прогулки.');
+ const arc=`<svg viewBox="0 0 300 120" width="100%"><path d="M20 100A130 130 0 0 1 280 100" fill="none" stroke="var(--bd)" stroke-width="3" stroke-dasharray="4 6"/><path d="M20 100A130 130 0 0 1 ${20+260*p} ${100-Math.sin(Math.PI*p)*100}" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="${20+260*p}" cy="${100-Math.sin(Math.PI*p)*100}" r="9" fill="#fbbf24"/><text x="20" y="116">${fmt(d.sunrise[0],{hour:'2-digit',minute:'2-digit'})}</text><text x="280" y="116" text-anchor="end">${fmt(d.sunset[0],{hour:'2-digit',minute:'2-digit'})}</text></svg>`;
+ $('#now').innerHTML=`<div class="card"><h2>Сейчас подробнее</h2><div class="grid">
+ ${M('💨','Ветер',fW(c.wind_speed_10m),`<span style="display:inline-block;transform:rotate(${c.wind_direction_10m+180}deg)">↑</span> ${dir(c.wind_direction_10m)} · порывы ${fW(c.wind_gusts_10m)}`)}
+ ${M('💧','Влажность',c.relative_humidity_2m+'%','Точка росы '+fT(dew))}
+ ${M('🧭','Давление',fP(c.pressure_msl),c.pressure_msl<1005?'Пониженное':c.pressure_msl>1025?'Повышенное':'Нормальное')}
+ ${M('🔆','УФ-индекс',uv.toFixed(1),uvL,`<div class="bar"><i style="left:${Math.min(100,uv/12*100)}%"></i></div>`)}
+ ${M('👁️','Видимость',vis>=1000?(vis/1000).toFixed(1)+' км':Math.round(vis)+' м','Облачность '+c.cloud_cover+'%')}
+ ${M('🌧️','Осадки',c.precipitation+' мм','За сутки '+d.precipitation_sum[0]+' мм · до '+d.precipitation_probability_max[0]+'%')}</div></div>
+ <div class="two"><div class="card"><h2>Солнце и луна</h2>${arc}<div style="text-align:center;color:var(--mut)">День длится ${Math.floor(len)} ч ${Math.round((len%1)*60)} мин · ${mo} освещённость ${ill}%</div></div>
+ <div class="card"><h2>Качество воздуха</h2>${aL?`<div style="font-size:30px;font-weight:700;color:${aL[1]}">${aL[0]}</div><div style="color:var(--mut)">Европейский индекс: ${aqi}</div><div class="bar" style="margin:14px 0"><i style="left:${Math.min(100,aqi)}%"></i></div><div style="color:var(--mut);font-size:14px">PM2.5: ${AQ.pm2_5} · PM10: ${AQ.pm10} · NO₂: ${AQ.nitrogen_dioxide} · O₃: ${AQ.ozone} мкг/м³</div>`:'<div class="sk">Загрузка…</div>'}</div></div>
+ <div class="card"><h2>Советы на сегодня</h2>${tips.map(t=>`<div class="tip">${t}</div>`).join('')}</div>`}
+function renderHours(){const H=D.hourly,h=hi(),N=24,xs=[...Array(N).keys()].map(i=>h+i),ts=xs.map(i=>H.temperature_2m[i]),mn=Math.min(...ts)-2,mx=Math.max(...ts)+2,Wd=960,X=i=>30+i*(Wd-60)/(N-1),Y=v=>20+(1-(v-mn)/(mx-mn))*150;
+ let p=`M${X(0)} ${Y(ts[0])}`;for(let i=1;i<N;i++){const mx2=(X(i-1)+X(i))/2;p+=` C${mx2} ${Y(ts[i-1])} ${mx2} ${Y(ts[i])} ${X(i)} ${Y(ts[i])}`}
+ let s=`<svg viewBox="0 0 ${Wd} 250" width="100%"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".4"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs><path d="${p} L${X(N-1)} 175 L${X(0)} 175Z" fill="url(#ag)"/><path d="${p}" fill="none" stroke="#22d3ee" stroke-width="3"/>`;
+ xs.forEach((ix,i)=>{const pr=H.precipitation_probability[ix]||0;s+=`<rect x="${X(i)-9}" y="${235-pr*.5}" width="18" height="${pr*.5}" rx="4" fill="#3b82f6" opacity=".7"/>`;if(i%3===0)s+=`<circle cx="${X(i)}" cy="${Y(ts[i])}" r="4" fill="#fff"/><text x="${X(i)}" y="${Y(ts[i])-10}" text-anchor="middle" style="fill:var(--tx);font-weight:600">${fT(ts[i])}</text><text x="${X(i)}" y="248" text-anchor="middle">${fmt(H.time[ix],{hour:'2-digit'})}ч</text>`});
+ $('#chart').innerHTML=s+'</svg><div style="color:var(--mut);font-size:13px">Синие столбики — вероятность осадков</div>';
+ $('#hs').innerHTML=xs.map(i=>{const w=wi(H.weather_code[i],H.is_day[i]);return `<div class="h"><div>${fmt(H.time[i],{hour:'2-digit',minute:'2-digit'})}</div><div>${w.i}</div><b>${fT(H.temperature_2m[i])}</b><br><small>${H.precipitation_probability[i]||0}%</small></div>`}).join('')}
+function renderDays(){const d=D.daily,mn=Math.min(...d.temperature_2m_min),mx=Math.max(...d.temperature_2m_max);
+ $('#dl').innerHTML=d.time.map((t,i)=>{const w=wi(d.weather_code[i],1),l=(d.temperature_2m_min[i]-mn)/(mx-mn)*100,r=(d.temperature_2m_max[i]-mn)/(mx-mn)*100;
+  return `<div class="dr"><div><b>${i===0?'Сегодня':fmt(t+'T00:00',{weekday:'short'})}</b><div style="color:var(--mut);font-size:12px">${fmt(t+'T00:00',{day:'numeric',month:'short'})}</div></div><div style="font-size:26px" title="${w.t}">${w.i}</div><div><div class="rg"><i style="left:${l}%;right:${100-r}%"></i></div><div style="font-size:12px;color:var(--mut);margin-top:3px">💧 ${d.precipitation_probability_max[i]||0}% · 💨 ${fW(d.wind_speed_10m_max[i])}</div></div><div class="l"><span>${fT(d.temperature_2m_min[i])}</span><b>${fT(d.temperature_2m_max[i])}</b></div></div>`}).join('')}
+const OV={rain:'Дождь',temp:'Температура',wind:'Ветер',clouds:'Облака'};
+function renderMap(){const c=S.city;$('#ov').innerHTML=Object.entries(OV).map(([k,v])=>`<span class="chip ${S.ov===k?'on':''}" data-o="${k}">${v}</span>`).join('');
+ if($('#t-map').classList.contains('on')||$('#mp').dataset.k!==c.lat+S.ov){$('#mp').dataset.k=c.lat+S.ov;$('#mp').src=`https://embed.windy.com/embed2.html?lat=${c.lat}&lon=${c.lon}&detailLat=${c.lat}&detailLon=${c.lon}&zoom=7&level=surface&overlay=${S.ov}&product=ecmwf&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=m/s&metricTemp=%C2%B0C`}
+ $('#wl').href=`https://www.windy.com/${c.lat}/${c.lon}?${S.ov},${c.lat},${c.lon},7`}
+$('#ov').onclick=e=>{const c=e.target.closest('.chip');if(c){S.ov=c.dataset.o;save();$('#mp').dataset.k='';renderMap()}};
+/* --- UI --- */
+function drawFav(){const same=(a,b)=>Math.abs(a.lat-b.lat)<.01&&Math.abs(a.lon-b.lon)<.01,on=S.fav.some(f=>same(f,S.city));
+ $('#fav').innerHTML=S.fav.map((f,i)=>`<span class="chip ${same(f,S.city)?'on':''}" data-i="${i}">${esc(f.name)}<s data-x="${i}">✕</s></span>`).join('')+(on?'':'<span class="chip" data-add="1">⭐ В избранное</span>')}
+$('#fav').onclick=e=>{const x=e.target.closest('s');if(x){S.fav.splice(+x.dataset.x,1);save();drawFav();return}if(e.target.closest('[data-add]')){S.fav.push({...S.city});save();drawFav();return}const c=e.target.closest('.chip');if(c&&c.dataset.i!=null){S.city={...S.fav[+c.dataset.i]};save();load()}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));if(b.dataset.t==='map'&&D)renderMap()};
+let st;$('#q').oninput=e=>{clearTimeout(st);const v=e.target.value.trim();if(v.length<2){$('#sg').style.display='none';return}
+ st=setTimeout(async()=>{try{const j=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=7&language=ru&format=json`)).json();const r=j.results||[];
+  $('#sg').innerHTML=r.length?r.map(x=>`<div data-c='${esc(JSON.stringify({name:x.name,lat:x.latitude,lon:x.longitude}))}'>${esc(x.name)} <small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></div>`).join(''):'<div><small>Ничего не найдено</small></div>';$('#sg').style.display='block'}catch(e){}},250)};
+$('#sg').onclick=e=>{const d=e.target.closest('[data-c]');if(!d)return;S.city=JSON.parse(d.dataset.c.replace(/&quot;/g,'"'));save();$('#q').value='';$('#sg').style.display='none';load()};
+document.addEventListener('click',e=>{if(!e.target.closest('.sr'))$('#sg').style.display='none'});
+$('#gps').onclick=()=>{if(!navigator.geolocation)return alert('Геолокация не поддерживается');navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);let name='Моё местоположение';
+ try{const j=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ru`)).json();name=j.city||j.locality||name}catch(e){}
+ S.city={name,lat,lon};save();load()},()=>{$('#err').textContent='Не удалось определить местоположение — разрешите доступ в браузере.';$('#err').classList.remove('hide')},{timeout:10000})};
+const R=document.documentElement,sync=()=>{R.dataset.t=S.t;$('#un').textContent=imp()?'°F':'°C'};
+$('#un').onclick=()=>{S.u=imp()?'c':'f';save();sync();if(D)render()};$('#th').onclick=()=>{S.t=S.t==='dark'?'light':'dark';save();sync()};
+/* --- эффекты --- */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],mode='',raf=0,flash=0;
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',rs);rs();
+function startFx(fx,night,pr){cancelAnimationFrame(raf);mode=fx;const w=cv.width,h=cv.height,n=fx==='snow'?110:fx==='rain'||fx==='storm'?(pr>2?220:140):fx==='clear'&&night?70:fx==='cloud'||fx==='fog'?7:0;
+ P=[...Array(n)].map(()=>({x:Math.random()*w,y:Math.random()*h,v:Math.random()*.7+.5,r:Math.random()*2+1,s:Math.random()*6.28}));
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!n){cx.clearRect(0,0,w,h);return}
+ (function f(){const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);
+  for(const p of P){if(mode==='rain'||mode==='storm'){cx.strokeStyle='rgba(147,197,253,.5)';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-3,p.y+16*p.v);cx.stroke();p.y+=14*p.v;p.x-=2;if(p.y>h){p.y=-20;p.x=Math.random()*w}}
+  else if(mode==='snow'){cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();p.y+=p.v*1.4;p.s+=.02;p.x+=Math.sin(p.s)*.6;if(p.y>h){p.y=-5;p.x=Math.random()*w}}
+  else if(mode==='clear'){cx.fillStyle=`rgba(255,255,255,${.3+.5*Math.abs(Math.sin(p.s))})`;cx.fillRect(p.x,p.y*.7,p.r,p.r);p.s+=.02}
+  else{cx.fillStyle='rgba(180,195,220,.07)';cx.beginPath();cx.ellipse(p.x,p.y*.5+60,160*p.v,50*p.v,0,0,6.28);cx.fill();p.x+=p.v*.25;if(p.x>w+200)p.x=-200}}
+  if(mode==='storm'){if(!flash&&Math.random()<.004)flash=8;if(flash){cx.fillStyle=`rgba(255,255,255,${flash/20})`;cx.fillRect(0,0,w,h);flash--}}
+  raf=requestAnimationFrame(f)})()}
+/* --- старт --- */
+sync();load();setInterval(()=>{if(!document.hidden)load()},600000);
+</script>
+</body>
+</html>
